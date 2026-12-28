@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* Every colour in the app lives in this one file. */
+@import "../styles/theme.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), var(--font-bengali);
+  --font-mono: var(--font-geist-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+}
+
+:root {
+  --radius: 0.75rem;
+}
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+  }
+}
+/* Gentle bobbing used by decorative homepage badges (only with motion-safe). */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* People who ask their system for less motion get (almost) none: decorative movement, hover lifts
+   and spinners all stop. Content still appears; it just doesn't animate. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Bangla: vowel signs sit above and below the letters, so tight English heading spacing makes lines
+   overlap. Unlayered, so it wins over the Tailwind leading/tracking utilities on those elements. */
+:lang(bn) :is(h1, h2, h3) {
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+:lang(bn) .uppercase {
+  letter-spacing: normal;
+}
+
+/* Homepage hero entrance — pure CSS, so it runs on first paint without waiting for JavaScript.
+   The global reduced-motion rule above shortens these to (almost) nothing. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes hero-slide {
+  from {
+    transform: translateY(18px);
+  }
+}
+.hero-rise {
+  animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+}
+.hero-slide {
+  animation: hero-slide 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Floating hero cards: transform-only, so the browser animates them without repainting. */
+@keyframes hero-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.hero-float {
+  animation: hero-float 6s ease-in-out infinite;
+}
+
+/* Heartbeat line drawn across the hero background. */
+@keyframes heartbeat-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  70% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.heartbeat-line {
+  stroke-dasharray: 1;
+  animation: heartbeat-draw 5s ease-in-out infinite;
+}
+
+/* Hero medical illustration: slow orbit (icons counter-rotate to stay upright) and a heartbeat. */
+@keyframes med-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.med-orbit {
+  animation: med-orbit 60s linear infinite;
+}
+.med-orbit-item {
+  animation: med-orbit 60s linear infinite reverse;
+}
+@keyframes med-heartbeat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.08);
+  }
+  28% {
+    transform: scale(1.03);
+  }
+}
+.med-heartbeat {
+  animation: med-heartbeat 1.6s ease-in-out infinite;
+}
+
+/* Journey arrows: dashes flow toward the next step. */
+@keyframes journey-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.journey-flow {
+  animation: journey-flow 1.2s linear infinite;
+}
